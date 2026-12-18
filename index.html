@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="我是 Mondy，研 0。本科刚结束、研究生还没正式开学，这段时间在做毕业设计：一台麦克纳姆轮移动底盘，下层 STM32 + FreeRTOS 管电机和速度闭环，上层 Linux + ROS 2 管定位和调度。">
+  <title>Mondy的归言论 // PRTS 个人主页</title>
+  <link rel="icon" href="./assets/mondy/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/ak-ui.min.css">
+  <link rel="stylesheet" href="./assets/css/console.css">
+  <link rel="stylesheet" href="./assets/mondy/katex/katex.min.css">
+  <link rel="stylesheet" href="./assets/css/starter-overrides.css">
+  <script defer src="./assets/mondy/katex/katex.min.js"></script>
+  <script defer src="./assets/mondy/katex/auto-render.min.js"></script>
+  <script type="importmap">
+  { "imports": { "@yunyoujun/ak-ui/depth": "./assets/vendor/ak-ui-depth.mjs" } }
+  </script>
+</head>
+<body class="console-app" data-ak-ui="terminal" data-view="lobby">
+  <!-- ARKNIGHTS SUB-SCREEN NAVIGATION HEADER (HIDDEN IN LOBBY, SHOWN IN ALL WORKSPACE VIEWS) -->
+  <header class="console-header ak-subscreen-header">
+    <div class="ak-topbar-row">
+      <div class="ak-topbar-left">
+        <div class="ak-back-home-capsule" role="group" aria-label="返回与快捷主页">
+          <button type="button" class="ak-capsule-btn ak-capsule-back" id="akBackBtn" title="返回主界面大厅 (Alt+←)" aria-label="返回主界面">
+            <svg class="ak-back-chevron" viewBox="0 0 28 28" aria-hidden="true">
+              <polyline points="18,4 8,14 18,24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+            </svg>
+          </button>
+          <span class="ak-capsule-divider" aria-hidden="true"></span>
+          <button type="button" class="ak-capsule-btn ak-capsule-home" id="akHomeMenuBtn" title="快捷导航栏（双击直接返回主页）" aria-label="展开快捷导航或返回主页" aria-expanded="false" aria-controls="prtsRail">
+            <canvas id="homeSphereCanvas" class="ak-sphere-canvas" width="160" height="46" aria-hidden="true"></canvas>
+            <svg class="ak-home-sticker" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#ffffff" fill-rule="evenodd" d="M16 3 L2 15.5 H6.5 V28 H25.5 V15.5 H30 Z M12.5 18 V28 H19.5 V18 Z"/>
+            </svg>
+          </button>
+        </div>
+
+        <a class="console-brand ak-topbar-crumb" href="#lobby" data-nav-view="lobby" title="返回 Mondy的归言论 大厅">
+          <span class="brand-mark" aria-hidden="true">M/</span>
+          <span class="brand-copy"><strong id="topbarProjectLabel">MONDY的归言论</strong><small id="topbarViewLabel">PRTS // MONDY</small></span>
+        </a>
+      </div>
+
+      <nav class="global-actions" aria-label="全局操作">
+        <button class="ak-button ak-button--outline icon-button" id="akSfxBtn" type="button" title="开关 PRTS 交互音效" aria-label="开关交互音效" aria-pressed="true"><i class="ak-button__icon" data-lucide="volume-2"></i></button>
+        <button class="ak-button ak-button--outline icon-button" id="themeButton" type="button" title="切换浅色/暗色终端" aria-label="切换主题"><i class="ak-button__icon" data-lucide="sun-moon"></i></button>
+      </nav>
+    </div>
+
+    <!-- PRTS QUICK JUMP OVERLAY BAR (5 RETAINED VIEWS) -->
+    <nav id="prtsRail" class="ak-quickjump-bar" aria-label="PRTS 快捷导航" hidden>
+      <div class="ak-guide-map">
+        <svg class="ak-guide-backdrop" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.34">
+            <circle cx="600" cy="150" r="64"/>
+            <circle cx="600" cy="150" r="104" stroke-dasharray="5 7"/>
+            <circle cx="600" cy="150" r="146" stroke-dasharray="2 8"/>
+            <circle cx="600" cy="150" r="190" opacity="0.55"/>
+            <line x1="0" y1="150" x2="1200" y2="150" stroke-width="1.4"/>
+            <line x1="80" y1="150" x2="1120" y2="150" stroke-dasharray="12 7" opacity="0.6"/>
+            <line x1="600" y1="8" x2="600" y2="292" opacity="0.4"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.24">
+            <line x1="160" y1="150" x2="160" y2="204"/>
+            <line x1="380" y1="150" x2="380" y2="72"/>
+            <line x1="600" y1="150" x2="600" y2="204"/>
+            <line x1="820" y1="150" x2="820" y2="72"/>
+            <line x1="1040" y1="150" x2="1040" y2="204"/>
+          </g>
+          <g fill="currentColor" opacity="0.5">
+            <circle cx="160" cy="150" r="2.4"/>
+            <circle cx="380" cy="150" r="2.4"/>
+            <circle cx="600" cy="150" r="2.4"/>
+            <circle cx="820" cy="150" r="2.4"/>
+            <circle cx="1040" cy="150" r="2.4"/>
+          </g>
+        </svg>
+        <div class="ak-guide-quick-actions" role="group" aria-label="快捷入口">
+          <button type="button" class="ak-quickjump-icon-btn" data-nav-view="notes" title="学习笔记" aria-label="学习笔记"><i data-lucide="book-open"></i><span>学习笔记</span></button>
+          <button type="button" class="ak-quickjump-icon-btn" id="quickJumpAuditBtn" title="联系与只读源" aria-label="联系与只读源"><i data-lucide="globe"></i><span>联系与原站</span></button>
+        </div>
+        <div class="ak-guide-nodes" role="group" aria-label="PRTS 引导节点">
+          <button type="button" class="ak-guide-node ak-guide-node--bottom" data-nav-view="lobby">
+            <span class="ak-guide-node__reticle" aria-hidden="true">◎</span>
+            <span class="ak-guide-node__link" aria-hidden="true"></span>
+            <span class="ak-guide-node__label"><strong>首页大厅</strong><small>HOME</small></span>
+          </button>
+          <button type="button" class="ak-guide-node ak-guide-node--top" data-nav-view="modules">
+            <span class="ak-guide-node__label"><strong>关于与项目</strong><small>ABOUT &amp; PROJECTS</small></span>
+            <span class="ak-guide-node__link" aria-hidden="true"></span>
+            <span class="ak-guide-node__reticle" aria-hidden="true">◎</span>
+          </button>
+          <button type="button" class="ak-guide-node ak-guide-node--bottom" data-nav-view="notes">
+            <span class="ak-guide-node__reticle" aria-hidden="true">◎</span>
+            <span class="ak-guide-node__link" aria-hidden="true"></span>
+            <span class="ak-guide-node__label"><strong>学习笔记</strong><small>STUDY NOTES</small></span>
+          </button>
+          <button type="button" class="ak-guide-node ak-guide-node--top" data-nav-view="personal">
+            <span class="ak-guide-node__label"><strong>个人区域</strong><small>PERSONAL</small></span>
+            <span class="ak-guide-node__link" aria-hidden="true"></span>
+            <span class="ak-guide-node__reticle" aria-hidden="true">◎</span>
+          </button>
+          <button type="button" class="ak-guide-node ak-guide-node--bottom" data-nav-view="missions">
+            <span class="ak-guide-node__reticle" aria-hidden="true">◎</span>
+            <span class="ak-guide-node__link" aria-hidden="true"></span>
+            <span class="ak-guide-node__label"><strong>动态与任务</strong><small>MISSIONS</small></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- SECOND ROW: ARKNIGHTS FOLDER TAB STRIP -->
+    <div class="header-readout ak-subnav-strip">
+      <nav class="ak-nav console-nav" aria-label="页面导航">
+        <a class="ak-nav__link" href="#modules" data-nav-view="modules"><i data-lucide="user"></i><span class="ak-nav__label">关于与项目</span></a>
+        <a class="ak-nav__link" href="#notes" data-nav-view="notes"><i data-lucide="book-open"></i><span class="ak-nav__label">学习笔记</span></a>
+        <a class="ak-nav__link" href="#personal" data-nav-view="personal"><i data-lucide="image"></i><span class="ak-nav__label">个人区域</span></a>
+        <a class="ak-nav__link" href="#missions" data-nav-view="missions"><i data-lucide="bookmark-check"></i><span class="ak-nav__label">动态与任务</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- VIEW 00: AUTHENTIC ARKNIGHTS-STYLE PRTS INITIAL HOME SCREEN (.ak-dashboard) -->
+  <section id="viewLobby" class="ak-dashboard cmod-dashboard" data-view-panel="lobby" aria-label="Mondy的归言论 PRTS 风格大厅">
+    <div class="ak-dashboard__scene" id="lobbyStage">
+      <!-- Depth Layer 0: Full-bleed Architectural Backdrop (defaults to Mondy welt.jpeg) -->
+      <div class="ak-dashboard__layer ak-dashboard__background-layer cmod-dashboard-bg" data-depth="0.06" aria-hidden="true">
+        <img id="lobbyBgImage" class="ak-dashboard__background" src="./assets/mondy/welt.jpeg" data-default-src="./assets/mondy/welt.jpeg" alt="浅色长发少女撑着伞，身旁是随风飘散的粉色花瓣">
+        <canvas id="lobbySphereCanvas" class="cmod-lobby-sphere-canvas" aria-hidden="true"></canvas>
+        <div class="cmod-bg-grid"></div>
+        <div class="cmod-bg-beam"></div>
+        <span class="cmod-bg-watermark">MONDY // ARCHIVE</span>
+      </div>
+
+      <!-- Floating Luminous Dust Motes -->
+      <div class="ak-dashboard__atmosphere" aria-hidden="true">
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+        <span class="ak-dashboard__mote"></span><span class="ak-dashboard__mote"></span>
+      </div>
+
+      <!-- Depth Layer 2: Optional Local Portrait / Minimalist Tactical Reticle -->
+      <div class="ak-dashboard__layer ak-dashboard__character-layer cmod-character-layer" data-depth="0.16">
+        <div id="lobbyEmpty" class="cmod-lobby-hologram cmod-lobby-minimal mondy-subtle-holo" aria-hidden="false">
+          <svg class="cmod-holo-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <circle cx="90" cy="90" r="68" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.34"/>
+            <line x1="90" y1="12" x2="90" y2="42" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <line x1="90" y1="138" x2="90" y2="168" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <line x1="12" y1="90" x2="42" y2="90" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <line x1="138" y1="90" x2="168" y2="90" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+            <rect x="78" y="78" width="24" height="24" fill="none" stroke="var(--ak-signal-action)" stroke-width="1.8" transform="rotate(45 90 90)"/>
+            <circle cx="90" cy="90" r="3" fill="currentColor"/>
+          </svg>
+          <div class="cmod-holo-caption">
+            <span class="numeric">MONDY // ARCHIVE</span>
+            <small>学一点，做一点，记下来。</small>
+          </div>
+        </div>
+        <img id="lobbyImage" class="ak-dashboard__character" alt="大厅本地角色立绘" hidden>
+      </div>
+
+      <!-- Top-Left Cutout White Icons + Compact Aux Group (strictly pure white fill-rule="evenodd") -->
+      <div class="ak-dashboard__layer ak-dashboard__social cmod-lobby-hud" data-depth="0.10" role="toolbar" aria-label="大厅全局控制区">
+        <div class="cmod-hud-sysgroup" role="group" aria-label="站点信息与关于">
+          <button type="button" class="cmod-hud-iconbtn" id="lobbyBtnSettings" title="离线镜像与数据说明" aria-label="离线镜像与数据说明">
+            <svg class="cmod-cutout-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#ffffff" fill-rule="evenodd" d="M13.6 2.5 H18.4 L19.2 6.2 A10.2 10.2 0 0 1 22.1 7.4 L25.3 5.4 L28.7 8.8 L26.7 12 A10.2 10.2 0 0 1 27.9 14.9 L31.5 15.7 V20.5 L27.9 21.3 A10.2 10.2 0 0 1 26.7 24.2 L28.7 27.4 L25.3 30.8 L22.1 28.8 A10.2 10.2 0 0 1 19.2 30 L18.4 31.5 H13.6 L12.8 30 A10.2 10.2 0 0 1 9.9 28.8 L6.7 30.8 L3.3 27.4 L5.3 24.2 A10.2 10.2 0 0 1 4.1 21.3 L0.5 20.5 V15.7 L4.1 14.9 A10.2 10.2 0 0 1 5.3 12 L3.3 8.8 L6.7 5.4 L9.9 7.4 A10.2 10.2 0 0 1 12.8 6.2 Z M16 11.8 A5.2 5.2 0 1 0 16 22.2 A5.2 5.2 0 1 0 16 11.8 Z"/>
+            </svg>
+          </button>
+          <button type="button" class="cmod-hud-iconbtn" id="lobbyBtnAlerts" title="关于博客" aria-label="关于博客">
+            <svg class="cmod-cutout-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#ffffff" fill-rule="evenodd" d="M16 3 L30 28 H2 Z M14.3 11.5 H17.7 L17.3 20.2 H14.7 Z M14.4 22.4 H17.6 V25.4 H14.4 Z"/>
+            </svg><span id="lobbyAlertBadge" class="cmod-hud-badge" hidden>0</span>
+          </button>
+          <button type="button" class="cmod-hud-iconbtn" id="lobbyBtnAudit" title="联系与只读源" aria-label="联系与只读源">
+            <svg class="cmod-cutout-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#ffffff" fill-rule="evenodd" d="M2 6 H30 V26 H2 Z M4.6 8.2 L16 16.8 L27.4 8.2 L29 9.8 L16 19.6 L3 9.8 Z"/>
+            </svg>
+          </button>
+          <button type="button" class="cmod-hud-iconbtn" id="lobbyBtnWin32" title="Mondy 个人名片" aria-label="Mondy 个人名片">
+            <svg class="cmod-cutout-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#ffffff" fill-rule="evenodd" d="M4 5 H28 V27 H4 Z M16 9.2 A4.2 4.2 0 1 0 16 17.6 A4.2 4.2 0 1 0 16 9.2 Z M9 24.5 C9.4 20.6 12.2 19 16 19 C19.8 19 22.6 20.6 23 24.5 Z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="cmod-hud-auxgroup" role="group" aria-label="快捷工具">
+          <button type="button" class="cmod-hud-btn" id="lobbyImportBtn" title="导入本地 PNG / WebP 立绘"><i data-lucide="image-plus"></i><span>立绘</span></button>
+          <button type="button" class="cmod-hud-btn" id="lobbyThemeBtn" title="切换浅色 / 暗色模式"><i data-lucide="sun-moon"></i><span>昼夜</span></button>
+        </div>
+      </div>
+
+      <!-- Hidden local avatar input shared with the lobby「立绘」button -->
+      <input id="characterFile" class="sr-only" type="file" accept="image/png,image/webp,.png,.webp" aria-label="导入本地角色立绘">
+
+      <!-- Center-Left Floating Circular Level Ring & Project Identity -->
+      <div class="ak-dashboard__layer ak-dashboard__profile cmod-profile-wrap" data-depth="0.12">
+        <button type="button" class="cmod-profile-hit" data-nav-view="modules" title="查看关于我与项目记录">
+          <span class="ak-dashboard__level-ring">
+            <strong id="lobbyRingCount" class="numeric">13</strong>
+            <small>POSTS</small>
+          </span>
+          <span class="ak-dashboard__profile-copy">
+            <strong id="lobbyProjectName">Mondy的归言论</strong>
+            <small id="lobbyProjectRoot">研 0 · 机器人 · 嵌入式 // MONDY</small>
+          </span>
+        </button>
+        <div class="cmod-profile-circles" aria-label="立绘与纯净视角控制">
+          <button type="button" class="cmod-circle-btn" id="lobbyHideUiBtn" title="纯净欣赏模式（隐藏界面，点击恢复）" aria-label="切换纯净立绘视角"><i data-lucide="eye"></i></button>
+          <button type="button" class="cmod-circle-btn" id="lobbyCharSettingsBtn" title="立绘导入、缩放偏移与主题皮肤控制台" aria-label="立绘与风格控制台" aria-expanded="false" aria-controls="lobbyCharPopover"><i data-lucide="refresh-cw"></i></button>
+          <button type="button" class="cmod-circle-btn" id="lobbyCycleThemeBtn" title="一键循环切换主题皮肤" aria-label="循环切换大厅主题皮肤"><i data-lucide="palette"></i></button>
+        </div>
+      </div>
+
+      <!-- Floating Restore UI Pill (only visible when Pure View is active) -->
+      <button type="button" id="lobbyRestoreUiBtn" class="cmod-restore-ui-btn" hidden><i data-lucide="eye-off"></i><span>恢复终端界面</span></button>
+
+      <!-- Bottom-Left 3D-Tilted Plane: VOICE + LATEST NEWS + SOCIAL LINKS -->
+      <div class="ak-dashboard__layer ak-dashboard__left-layer" data-depth="0.15">
+        <div class="ak-dashboard__plane ak-dashboard__plane--left ak-dashboard__left-menu">
+          <div class="ak-dashboard__voice" id="lobbyVoiceBox">
+            <span class="ak-dashboard__eyebrow">MONDY // VOICE</span>
+            <p id="lobbyBubble" role="status" aria-live="polite">把走过的路，写成自己的故事。</p>
+          </div>
+          <div class="ak-dashboard__left-actions">
+            <button type="button" class="ak-dashboard__news cmod-preset-banner mondy-news-btn" id="lobbyLatestLink" data-open-article="projects/2026-12-05-ros2-wheel-params-rqt" title="点击站内离线阅读最新项目记录">
+              <div class="cmod-banner-art" aria-hidden="true"></div>
+              <span class="ak-dashboard__news-label">LATEST POST</span>
+              <span class="ak-dashboard__news-copy">
+                <strong id="lobbyPresetBanner">从硬编码到 rqt 调参：FishBot 轮速节点改造记录</strong>
+                <small id="lobbyKnownGoodBadge">2026.12.05 · 点击站内离线阅读全文</small>
+              </span>
+            </button>
+            <div class="ak-dashboard__utility-grid">
+              <a class="ak-dashboard__utility" id="lobbySocialPrimary" href="https://github.com/wsklovelzh/Mondy-" target="_blank" rel="noopener noreferrer" title="打开 GitHub 仓库">
+                <i class="ak-icon" data-lucide="github"></i>
+                <strong id="lobbySocialPrimaryLabel">GitHub</strong>
+              </a>
+              <a class="ak-dashboard__utility ak-dashboard__utility--dark" id="lobbySocialSecondary" href="https://wsklovelzh.github.io/Mondy-/index.html" target="_blank" rel="noopener noreferrer" title="访问只读原站 Mondy的归言论">
+                <i class="ak-icon" data-lucide="globe"></i>
+                <strong id="lobbySocialSecondaryLabel">原站只读</strong>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: 4-ROW ARKNIGHTS COMMAND MATRIX -->
+      <div class="ak-dashboard__layer ak-dashboard__right-layer" data-depth="0.22">
+        <div class="ak-dashboard__plane ak-dashboard__plane--right ak-dashboard__right-menu">
+          <div class="ak-dashboard__resource-panel">
+            <div class="ak-dashboard__system-line">
+              <span id="lobbySyncPill" class="cmod-sync-pill numeric">READ-ONLY MIRROR // 13 POSTS</span>
+              <span class="ak-dashboard__line"></span>
+              <time id="lobbyClockDate" class="numeric">----/--/--</time>
+              <time id="lobbyClockTime" class="numeric">--:--:--</time>
+              <span class="ak-dashboard__line ak-dashboard__line--grow"></span>
+            </div>
+            <div class="ak-counter-group ak-counter-group--terminal cmod-res-bar" aria-label="离线镜像数据概览">
+              <div class="cmod-res-pill" title="已镜像全文篇数">
+                <i class="ak-icon" data-lucide="cpu"></i>
+                <span class="numeric" id="lobbyModuleRatio">13/13</span>
+              </div>
+              <div class="cmod-res-pill-wrap">
+                <div class="cmod-res-pill" title="三大栏目">
+                  <i class="ak-icon" data-lucide="activity"></i>
+                  <span class="numeric" id="lobbyDiagCount">3 SECT</span>
+                </div>
+              </div>
+              <div class="cmod-res-pill-wrap">
+                <div class="cmod-res-pill" title="离线镜像版本">
+                  <i class="ak-icon" data-lucide="shield-check"></i>
+                  <span class="numeric cmod-sha-counter" id="lobbyGenSha">MONDY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 1: Post Counter + About & Projects Hero + Study Notes Poster -->
+          <div class="ak-san-container ak-san-container--terminal cmod-row1-hero">
+            <i class="ak-san-container__watermark" data-lucide="file-code-2"></i>
+            <div class="ak-san-container__content cmod-row1-grid">
+              <div class="ak-san">
+                <div class="ak-san__figure"><i class="ak-icon" data-lucide="layout-grid"></i></div>
+                <button type="button" class="ak-san__add" id="lobbyQuickRefresh" title="重新读取离线静态数据" aria-label="重新读取静态数据"><i class="ak-icon" data-lucide="refresh-cw"></i></button>
+                <span class="ak-san__current numeric" id="lobbySanCurrent">13</span>
+                <span class="ak-san__total numeric" id="lobbySanTotal">/13 篇</span>
+              </div>
+              <button type="button" class="ak-command ak-command--operation" data-nav-view="modules">
+                <span class="ak-command__label">关于我</span>
+                <span class="ak-command__current" id="lobbyOpCurrent">当前: 研 0 · 毕业设计</span>
+                <span class="ak-command__meta" id="lobbyCardCodeMeta">麦克纳姆轮底盘 · STM32 + ROS 2</span>
+              </button>
+              <button type="button" class="cmod-presets-tile mondy-poster-btn" id="profileNotesTile" data-nav-view="notes" aria-label="打开学习笔记">
+                <span class="cmod-presets-eyebrow numeric">NOTES</span>
+                <strong id="profileBlogTitle">学习笔记</strong>
+                <small id="profileBlogHint">5 篇 · 离线 KaTeX</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rows 2-4: Strictly Aligned 3-Row Tactical Matrix -->
+          <div class="ak-dashboard__command-deck cmod-aligned-deck" role="navigation" aria-label="Mondy 站点导航入口">
+            <div class="ak-dashboard__command-row cmod-row-2">
+              <button type="button" class="ak-command ak-command--paper" data-nav-view="modules">
+                <i class="ak-command__watermark" data-lucide="layout-grid"></i>
+                <span class="ak-command__label">项目记录</span>
+                <span class="ak-command__meta" id="lobbyCardVofaMeta">4 PROJECTS // ROS 2 &amp; MECANUM</span>
+              </button>
+              <button type="button" class="ak-command ak-command--paper" data-nav-view="notes">
+                <i class="ak-command__watermark" data-lucide="book-open"></i>
+                <span class="ak-command__label">学习笔记</span>
+                <span class="ak-command__meta" id="lobbyCardModulesMeta">5 NOTES // KINEMATICS &amp; MATH</span>
+              </button>
+            </div>
+
+            <div class="ak-dashboard__command-row cmod-row-3">
+              <button type="button" class="ak-command ak-command--muted" data-nav-view="personal">
+                <i class="ak-command__watermark" data-lucide="image"></i>
+                <span class="ak-command__label">个人区域</span>
+                <span class="ak-command__meta" id="lobbyCardUartIrqMeta">4 RECORDS // DAILY &amp; HONORS</span>
+              </button>
+              <div class="ak-command-group ak-command-group--recruitment">
+                <span class="ak-command-group__label">站点与风格</span>
+                <button type="button" class="ak-command ak-command--cyan ak-command--split" id="lobbyBtnStore">
+                  <i class="ak-command__watermark" data-lucide="palette"></i>
+                  <span class="ak-command__label">风格字模</span>
+                  <span class="ak-command__meta" id="lobbyCardLqrMeta">SKINS / BACKGROUND</span>
+                </button>
+                <button type="button" class="ak-command ak-command--cyan ak-command--split" id="lobbyBtnAboutTile">
+                  <i class="ak-command__watermark" data-lucide="user"></i>
+                  <span class="ak-command__label">关于博客</span>
+                  <span class="ak-command__meta">ABOUT THE BLOG</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ak-dashboard__command-row cmod-row-4">
+              <button type="button" class="ak-command ak-command--paper" data-nav-view="missions">
+                <i class="ak-command__watermark" data-lucide="list-checks"></i>
+                <span class="ak-command__label">动态与任务</span>
+                <span class="ak-command__meta" id="lobbyCardDiagMeta">MISSION // ROADMAP</span>
+              </button>
+              <button type="button" class="ak-command ak-command--paper" data-nav-view="personal">
+                <i class="ak-command__watermark" data-lucide="monitor"></i>
+                <span class="ak-command__label">随拍与荣誉</span>
+                <span class="ak-command__meta" id="lobbyCardAuditMeta">BEIJING · QINGDAO · AWARDS</span>
+              </button>
+              <a class="ak-command ak-command--dark ak-command--vertical starter-email-slab" id="profileGithubTile" href="https://github.com/wsklovelzh/Mondy-" target="_blank" rel="noopener noreferrer" title="打开 Mondy GitHub 仓库">
+                <i class="ak-command__watermark" data-lucide="github"></i>
+                <span class="ak-command__label">GitHub</span>
+                <span class="ak-command__meta">SOURCE</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Floating Customizer Popover -->
+      <div id="lobbyCharPopover" class="cmod-char-popover" hidden>
+        <div class="cmod-popover-head cmod-popover-head-row">
+          <div>
+            <span class="eyebrow">LOBBY CUSTOMIZER</span>
+            <strong>资源字模与风格自定义</strong>
+          </div>
+          <button type="button" class="cmod-mini-close" id="closeCharPopover" title="关闭面板" aria-label="关闭自定义风格面板"><i data-lucide="x"></i></button>
+        </div>
+        <div class="cmod-skin-grid" role="group" aria-label="内置大厅风格">
+          <button type="button" class="cmod-skin-btn" data-skin="rhodes-light" aria-pressed="true">罗德岛浅色</button>
+          <button type="button" class="cmod-skin-btn" data-skin="prts-dark" aria-pressed="false">PRTS 暗夜</button>
+          <button type="button" class="cmod-skin-btn" data-skin="parchment-gold" aria-pressed="false">羊皮卷手账</button>
+          <button type="button" class="cmod-skin-btn" data-skin="glacier-frost" aria-pressed="false">冰川雾蓝</button>
+        </div>
+        <div class="cmod-popover-actions">
+          <button type="button" class="cmod-hud-btn" id="lobbyBgImportBtn"><i data-lucide="image"></i><span>导入背景图</span></button>
+          <button type="button" class="cmod-hud-btn" id="lobbyBgClearBtn" hidden>恢复默认背景</button>
+          <input id="lobbyBgFile" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="导入大厅背景图">
+        </div>
+        <div class="cmod-popover-row">
+          <label class="ak-label" for="lobbyZoomRange">立绘缩放</label>
+          <output id="lobbyZoomValue" class="numeric" for="lobbyZoomRange">100%</output>
+        </div>
+        <input class="ak-slider" id="lobbyZoomRange" type="range" min="50" max="200" step="5" value="100">
+        <div class="cmod-popover-row">
+          <label class="ak-label" for="lobbyOffsetXRange">立绘水平位置</label>
+          <output id="lobbyOffsetXValue" class="numeric" for="lobbyOffsetXRange">10%</output>
+        </div>
+        <input class="ak-slider" id="lobbyOffsetXRange" type="range" min="-10" max="35" step="1" value="10">
+        <div class="cmod-popover-row">
+          <label class="ak-label" for="lobbyCardAlphaRange">面板不透明度</label>
+          <output id="lobbyCardAlphaValue" class="numeric" for="lobbyCardAlphaRange">93%</output>
+        </div>
+        <input class="ak-slider" id="lobbyCardAlphaRange" type="range" min="60" max="100" step="2" value="93">
+        <div class="cmod-popover-row" style="margin-top:6px">
+          <label class="ak-label" for="lobbyAccentColor">自定义强调色</label>
+          <div class="cmod-color-row">
+            <input id="lobbyAccentColor" type="color" value="#ff5e19" aria-label="自定义强调色">
+            <button type="button" class="cmod-mini-reset" id="lobbyAccentReset">重置</button>
+          </div>
+        </div>
+        <label class="ak-choice ak-choice--switch cmod-popover-switch" for="lobbyBubbleToggle">
+          <input class="ak-choice__input" id="lobbyBubbleToggle" type="checkbox" role="switch" checked>
+          <span class="ak-choice__indicator" aria-hidden="true"></span>
+          <span class="ak-choice__label">显示 PRTS 语音播报</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE SHELL (VISIBLE WHEN VIEW !== LOBBY) -->
+  <div id="workspaceShell" class="workspace-shell" hidden>
+    <div class="workspace-body starter-workspace">
+      <main class="console-main">
+        <!-- VIEW 01: ABOUT & PROJECTS -->
+        <section class="tool-view starter-about-view" data-view-panel="modules" aria-labelledby="aboutTitle" hidden>
+          <div class="tool-panel-header">
+            <div class="panel-title-group">
+              <span class="section-index" aria-hidden="true">01</span>
+              <div><span class="eyebrow">PROFILE // ABOUT &amp; PROJECTS</span><h2 id="aboutTitle" class="tool-title">关于我 / 项目记录</h2></div>
+            </div>
+            <div class="tool-actions">
+              <button type="button" class="ak-button ak-button--outline" id="openAboutBlogBtn"><i class="ak-button__icon" data-lucide="book-open"></i><span class="ak-button__label">关于博客</span></button>
+              <a class="ak-button ak-button--outline" href="https://wsklovelzh.github.io/Mondy-/index.html" target="_blank" rel="noopener noreferrer"><i class="ak-button__icon" data-lucide="globe"></i><span class="ak-button__label">原站只读</span></a>
+            </div>
+          </div>
+
+          <div class="starter-about-grid">
+            <article class="tool-card">
+              <div class="mondy-profile-head">
+                <img class="mondy-profile-avatar" src="./assets/mondy/welt.jpeg" alt="Mondy的归言论 头像" width="72" height="72">
+                <div>
+                  <span class="eyebrow">PROFILE // MONDY</span>
+                  <h3 class="tool-subtitle starter-about-name" id="aboutName">Mondy的归言论</h3>
+                  <p class="starter-about-role" id="aboutRole">研 0 · 机器人 · 嵌入式</p>
+                </div>
+              </div>
+              <div id="aboutBioBody" class="mondy-bio-body">
+                <p class="starter-about-bio" id="aboutBio">我是 Mondy，研 0。本科刚结束、研究生还没正式开学，这段时间在做毕业设计：一台麦克纳姆轮移动底盘，下层 STM32 + FreeRTOS 管电机和速度闭环，上层 Linux + ROS 2 管定位和调度。</p>
+              </div>
+              <div id="aboutSkills" class="starter-tag-row" aria-label="技能与方向标签"></div>
+              <div id="aboutSocials" class="starter-about-links" aria-label="外部链接"></div>
+            </article>
+            <article class="tool-card tool-card--code">
+              <span class="eyebrow">NOW // 当前状态与站内分区</span>
+              <pre id="aboutNow" class="tool-code-pre numeric"></pre>
+              <div id="aboutSectionCards" class="mondy-mini-sections" aria-label="站内三个部分"></div>
+            </article>
+          </div>
+
+          <div class="mondy-section-bar">
+            <h3 class="tool-subtitle starter-works-heading">项目记录 // PROJECT LOGS（4 篇 · 离线全文可读）</h3>
+            <span class="eyebrow">FROM IDEA TO REPRODUCIBLE RESULT</span>
+          </div>
+          <div id="workGrid" class="starter-work-grid" role="list" aria-label="项目记录列表"></div>
+
+          <div class="mondy-section-bar">
+            <h3 class="tool-subtitle starter-works-heading">关于博客 // ABOUT THE BLOG</h3>
+            <span class="eyebrow">READ-ONLY MIRROR OF ABOUT.HTML</span>
+          </div>
+          <article class="tool-card mondy-about-blog-card">
+            <div id="inlineAboutBlog" class="mondy-prose"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 02: STUDY NOTES (FULL OFFLINE SEARCH + KIND + TAG FILTER) -->
+        <section class="tool-view mondy-panel-view" data-view-panel="notes" aria-labelledby="notesViewTitle" hidden>
+          <div class="tool-panel-header">
+            <div class="panel-title-group">
+              <span class="section-index" aria-hidden="true">02</span>
+              <div><span class="eyebrow">ARCHIVE // STUDY NOTES</span><h2 id="notesViewTitle" class="tool-title">学习笔记</h2></div>
+            </div>
+            <div class="tool-actions">
+              <span id="notesResultCount" class="ak-tag ak-tag--neutral numeric" role="status" aria-live="polite">共 5 篇记录</span>
+              <a class="ak-button ak-button--outline" href="https://wsklovelzh.github.io/Mondy-/notes.html" target="_blank" rel="noopener noreferrer"><i class="ak-button__icon" data-lucide="globe"></i><span class="ak-button__label">原站只读</span></a>
+            </div>
+          </div>
+
+          <div class="tool-card mondy-filter-bar">
+            <div class="mondy-filter-group" role="group" aria-label="按记录类型筛选">
+              <button type="button" class="ak-button ak-button--action mondy-kind-btn" data-note-kind="全部" aria-pressed="true">全部</button>
+              <button type="button" class="ak-button ak-button--outline mondy-kind-btn" data-note-kind="笔记" aria-pressed="false">笔记</button>
+              <button type="button" class="ak-button ak-button--outline mondy-kind-btn" data-note-kind="复盘" aria-pressed="false">复盘</button>
+            </div>
+            <div class="mondy-filter-inputs">
+              <div class="mondy-field-inline">
+                <label class="ak-label" for="notesSearchInput">全文搜索</label>
+                <input class="ak-input" id="notesSearchInput" type="search" placeholder="搜索标题、标签或正文内容…" aria-label="搜索学习笔记">
+              </div>
+              <div class="mondy-field-inline">
+                <label class="ak-label" for="notesTagSelect">学习主题</label>
+                <select class="ak-select" id="notesTagSelect" aria-label="按学习主题筛选">
+                  <option value="">所有主题</option>
+                </select>
+              </div>
+              <button type="button" class="ak-button ak-button--outline" id="notesResetFilters" hidden>清除筛选</button>
+            </div>
+          </div>
+
+          <div id="notesList" class="mondy-notes-list" role="list" aria-label="学习笔记列表"></div>
+        </section>
+
+        <!-- VIEW 03: PERSONAL & HONORS GALLERY -->
+        <section class="tool-view mondy-panel-view" data-view-panel="personal" aria-labelledby="personalViewTitle" hidden>
+          <div class="tool-panel-header">
+            <div class="panel-title-group">
+              <span class="section-index" aria-hidden="true">03</span>
+              <div><span class="eyebrow">GALLERY // PERSONAL &amp; HONORS</span><h2 id="personalViewTitle" class="tool-title">个人区域</h2></div>
+            </div>
+            <div class="tool-actions">
+              <div class="mondy-filter-group" role="group" aria-label="个人区域分组筛选">
+                <button type="button" class="ak-button ak-button--action mondy-personal-tab" data-personal-group="全部" aria-pressed="true">全部 (4)</button>
+                <button type="button" class="ak-button ak-button--outline mondy-personal-tab" data-personal-group="日常" aria-pressed="false">日常 (2)</button>
+                <button type="button" class="ak-button ak-button--outline mondy-personal-tab" data-personal-group="荣誉" aria-pressed="false">荣誉 (2)</button>
+              </div>
+              <a class="ak-button ak-button--outline" href="https://wsklovelzh.github.io/Mondy-/personal.html" target="_blank" rel="noopener noreferrer"><i class="ak-button__icon" data-lucide="globe"></i><span class="ak-button__label">原站只读</span></a>
+            </div>
+          </div>
+
+          <div id="personalGroupsHost" class="mondy-personal-host"></div>
+        </section>
+
+        <!-- VIEW 04: ARKNIGHTS MISSION PLANNING (localStorage only, no backend) -->
+        <section id="missions" class="tool-view ak-mission-view" data-view-panel="missions" aria-labelledby="missionsTitle" hidden>
+          <h2 id="missionsTitle" class="sr-only">动态与任务</h2>
+          <div class="ak-mission-topbar">
+            <div class="ak-mission-tabs" role="tablist" aria-label="任务分类">
+              <button type="button" class="ak-mission-tab" data-mission-tab="daily" role="tab" aria-selected="true"><i data-lucide="calendar-check"></i><span>日常任务</span><small>DAILY</small></button>
+              <button type="button" class="ak-mission-tab" data-mission-tab="project" role="tab" aria-selected="false"><i data-lucide="folder-kanban"></i><span>项目任务</span><small>PROJECT</small></button>
+              <button type="button" class="ak-mission-tab" data-mission-tab="mainline" role="tab" aria-selected="false"><i data-lucide="bookmark-check"></i><span>主线任务</span><small>MAINLINE</small></button>
+              <button type="button" class="ak-mission-tab" data-mission-tab="special" role="tab" aria-selected="false"><i data-lucide="shield-alert"></i><span>特勤任务</span><small>SPECIAL</small></button>
+            </div>
+            <div class="ak-mission-channel-actions" role="group" aria-label="任务修改通道">
+              <button type="button" class="ak-button ak-button--action" id="missionAddBtn"><i class="ak-button__icon" data-lucide="plus"></i><span class="ak-button__label">新增任务</span></button>
+              <button type="button" class="ak-button ak-button--outline" id="missionImportBtn"><i class="ak-button__icon" data-lucide="upload"></i><span class="ak-button__label">导入 JSON</span></button>
+              <button type="button" class="ak-button ak-button--outline" id="missionExportBtn"><i class="ak-button__icon" data-lucide="download"></i><span class="ak-button__label">导出 JSON</span></button>
+              <button type="button" class="ak-button ak-button--outline" id="missionResetBtn"><i class="ak-button__icon" data-lucide="rotate-ccw"></i><span class="ak-button__label">重置默认</span></button>
+              <input id="missionImportFile" class="sr-only" type="file" accept=".json,application/json" aria-label="导入任务JSON">
+            </div>
+          </div>
+
+          <!-- Standard / Project layout -->
+          <div id="missionStandardLayout" class="ak-mission-layout">
+            <aside id="missionMilestoneList" class="ak-mission-milestones" aria-label="任务完成里程碑"></aside>
+            <div class="ak-mission-main">
+              <div id="missionReadyBanner" class="ak-mission-ready-banner">
+                <span class="eyebrow">MISSION // READY</span>
+                <strong id="missionReadyText">完成里程碑后即可收集全部任务奖励</strong>
+                <button type="button" class="ak-button ak-button--action" id="missionClaimAllBtn">收集全部</button>
+              </div>
+              <div id="missionTaskList" class="ak-mission-list"></div>
+            </div>
+          </div>
+
+          <!-- Mainline layout -->
+          <div id="missionMainlineLayout" class="ak-mission-layout ak-mission-layout--mainline" hidden>
+            <div class="ak-mission-mainline-side">
+              <div class="ak-mission-cover-frame">
+                <img id="missionCoverImg" src="./assets/mondy/welt.jpeg" alt="主线任务封面">
+                <div id="missionCoverEmpty" class="ak-mission-cover-empty" hidden>
+                  <i data-lucide="image-plus"></i>
+                  <span>上传主线封面 PNG / JPEG / WebP</span>
+                </div>
+                <div class="ak-mission-cover-actions">
+                  <button type="button" class="ak-button ak-button--outline" id="missionCoverUploadBtn"><i class="ak-button__icon" data-lucide="image-up"></i><span class="ak-button__label">替换封面</span></button>
+                  <button type="button" class="ak-button ak-button--outline" id="missionCoverClearBtn" hidden><i class="ak-button__icon" data-lucide="trash-2"></i><span class="ak-button__label">恢复默认</span></button>
+                  <input id="missionCoverFile" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-label="上传主线自定义封面">
+                </div>
+              </div>
+              <div id="missionMainlineSummary" class="ak-mission-mainline-summary"></div>
+            </div>
+            <div id="missionMainlineList" class="ak-mission-list"></div>
+          </div>
+
+          <!-- Special ops standby -->
+          <div id="missionSpecialLayout" class="ak-mission-special-standby" hidden>
+            <div class="ak-mission-empty-state">
+              <span class="eyebrow">SPECIAL OPS // STANDBY</span>
+              <strong>特勤任务暂未开放 // SPECIAL OPS STANDBY</strong>
+            </div>
+          </div>
+
+          <!-- PRTS completion stamp overlay -->
+          <div id="missionStampOverlay" class="ak-mission-stamp-overlay" role="status" aria-live="polite" hidden>
+            <div class="ak-mission-stamp">
+              <span class="ak-mission-stamp__system">Based on PRTS System</span>
+              <strong class="ak-mission-stamp__title">任务已完成</strong>
+              <span class="ak-mission-stamp__hint">PLEASE WAIT FOR NEW INSTRUCTIONS.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 05: OFFLINE FULL-ARTICLE READER -->
+        <section class="tool-view mondy-reader-view" data-view-panel="reader" aria-labelledby="readerTitle" hidden>
+          <div class="tool-panel-header mondy-reader-topbar">
+            <div class="panel-title-group">
+              <button type="button" class="ak-button ak-button--outline" id="readerBackBtn"><i class="ak-button__icon" data-lucide="arrow-left"></i><span class="ak-button__label" id="readerBackLabel">返回列表</span></button>
+              <div>
+                <span class="eyebrow" id="readerEyebrow">ARCHIVE // READ-ONLY</span>
+                <h2 id="readerTitle" class="tool-title">文章标题</h2>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <span id="readerOfflineBadge" class="ak-tag ak-tag--neutral numeric">OFFLINE MIRROR</span>
+              <a class="ak-button ak-button--outline" id="readerSourceLink" href="https://wsklovelzh.github.io/Mondy-/index.html" target="_blank" rel="noopener noreferrer"><i class="ak-button__icon" data-lucide="globe"></i><span class="ak-button__label">查看只读原站</span></a>
+            </div>
+          </div>
+
+          <div class="tool-card mondy-reader-card">
+            <header class="mondy-reader-meta">
+              <p id="readerSummary" class="mondy-reader-summary"></p>
+              <div id="readerTags" class="starter-tag-row"></div>
+            </header>
+            <article id="readerProse" class="mondy-prose"></article>
+            <nav class="mondy-reader-pager" aria-label="上下篇切换">
+              <button type="button" class="ak-button ak-button--outline" id="readerPrevBtn" hidden><i class="ak-button__icon" data-lucide="arrow-left"></i><span class="ak-button__label" id="readerPrevLabel">上一篇</span></button>
+              <button type="button" class="ak-button ak-button--outline" id="readerNextBtn" hidden><span class="ak-button__label" id="readerNextLabel">下一篇</span><i class="ak-button__icon" data-lucide="arrow-right"></i></button>
+            </nav>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- OFFLINE MIRROR INFO MODAL -->
+  <div id="settingsModal" class="cmod-modal-backdrop" hidden>
+    <div class="cmod-modal-panel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="cmod-modal-head">
+        <div><span class="eyebrow">ARCHIVE // OFFLINE MIRROR</span><h2 id="settingsHeading">离线镜像与数据说明</h2></div>
+        <button type="button" class="ak-button ak-button--outline icon-button" id="closeSettingsModal" aria-label="关闭说明"><i class="ak-button__icon" data-lucide="x"></i></button>
+      </div>
+      <div class="cmod-modal-body">
+        <div class="cmod-kv-row"><span>只读数据源</span><strong class="numeric">wsklovelzh.github.io/Mondy-</strong></div>
+        <div class="cmod-kv-row"><span>离线文章总数</span><strong id="settingsPostCount" class="numeric">13 篇（5 笔记 · 4 项目 · 4 个人）</strong></div>
+        <div class="cmod-kv-row"><span>数学公式渲染</span><strong class="numeric">本地 KaTeX + 20 份 WOFF2 字体（零 CDN）</strong></div>
+        <p class="starter-note">本站为纯静态只读镜像：所有文章正文、配图与 KaTeX 均随 <code>starter/</code> 离线托管，不发起任何 <code>/api/*</code> 请求，也不会修改只读原站。</p>
+        <p class="starter-note">主题偏好、立绘偏移与动态任务仅保存在浏览器本地 <code>localStorage</code>。</p>
+        <div class="cmod-modal-foot">
+          <a class="ak-button ak-button--outline" href="https://wsklovelzh.github.io/Mondy-/index.html" target="_blank" rel="noopener noreferrer">访问只读原站</a>
+          <a class="ak-button ak-button--advanced" href="https://github.com/wsklovelzh/Mondy-" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT THE BLOG DRAWER (renders full about.html offline) -->
+  <aside id="alertsDrawer" class="audit-drawer" aria-label="关于博客" hidden>
+    <div class="audit-drawer-panel">
+      <div class="audit-drawer-head">
+        <div><span class="eyebrow">ABOUT THE BLOG</span><h2>关于博客</h2></div>
+        <button type="button" class="ak-button ak-button--outline icon-button" id="closeAlertsDrawer" aria-label="关闭关于博客"><i class="ak-button__icon" data-lucide="x"></i></button>
+      </div>
+      <div class="audit-drawer-body">
+        <div id="drawerAboutBlog" class="mondy-prose mondy-prose--compact"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PROFILE CARD MODAL -->
+  <div id="win32Modal" class="cmod-modal-backdrop" hidden>
+    <div class="cmod-modal-panel" role="dialog" aria-modal="true" aria-labelledby="profileCardHeading">
+      <div class="cmod-modal-head">
+        <div><span class="eyebrow">PROFILE // CARD</span><h2 id="profileCardHeading">Mondy 个人名片</h2></div>
+        <button type="button" class="ak-button ak-button--outline icon-button" id="closeWin32Modal" aria-label="关闭个人名片"><i class="ak-button__icon" data-lucide="x"></i></button>
+      </div>
+      <div class="cmod-modal-body">
+        <div class="cmod-kv-row"><span>站点</span><strong id="profileCardName">Mondy的归言论</strong></div>
+        <div class="cmod-kv-row"><span>身份</span><strong id="profileCardRole">研 0 · 机器人 · 嵌入式</strong></div>
+        <div class="cmod-kv-row"><span>去向</span><strong id="profileCardLocation">中国海洋大学 · 通信工程（085402）拟录取</strong></div>
+        <div class="cmod-kv-row"><span>GitHub</span><strong><a id="profileCardGithub" href="https://github.com/wsklovelzh/Mondy-" target="_blank" rel="noopener noreferrer">wsklovelzh/Mondy-</a></strong></div>
+        <p class="starter-note" id="profileCardBio">把走过的路，写成自己的故事。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT / READ-ONLY SOURCE DRAWER -->
+  <aside id="auditDrawer" class="audit-drawer" aria-label="联系与只读源" hidden>
+    <div class="audit-drawer-panel">
+      <div class="audit-drawer-head">
+        <div><span class="eyebrow">LINKS // READ-ONLY SOURCE</span><h2>联系与只读源</h2></div>
+        <button type="button" class="ak-button ak-button--outline icon-button" id="closeAuditDrawer" aria-label="关闭联系面板"><i class="ak-button__icon" data-lucide="x"></i></button>
+      </div>
+      <div class="audit-drawer-body">
+        <section class="drawer-section">
+          <span class="eyebrow">EXTERNAL LINKS</span>
+          <div id="contactSocialList" class="starter-contact-list"></div>
+        </section>
+        <section class="drawer-section">
+          <span class="eyebrow">QUICK NAVIGATION</span>
+          <div class="starter-contact-list">
+            <button type="button" class="ak-button ak-button--outline" data-nav-view="modules">01 // 关于我与项目记录（4 篇）</button>
+            <button type="button" class="ak-button ak-button--outline" data-nav-view="notes">02 // 学习笔记（5 篇）</button>
+            <button type="button" class="ak-button ak-button--outline" data-nav-view="personal">03 // 个人区域（4 篇）</button>
+            <button type="button" class="ak-button ak-button--outline" data-nav-view="missions">04 // 动态与任务</button>
+          </div>
+        </section>
+        <section class="drawer-section">
+          <span class="eyebrow">COPYRIGHT &amp; CREDIT</span>
+          <p class="starter-note">© 2026 Mondy · 保持好奇，慢慢生长。原站内容严格只读引用，已完整离线镜像至本纯静态模板。</p>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MISSION EDIT MODAL -->
+  <div id="missionEditModal" class="cmod-modal-backdrop" hidden>
+    <div class="cmod-modal-panel" role="dialog" aria-modal="true" aria-labelledby="missionEditHeading">
+      <form id="missionEditForm">
+        <div class="cmod-modal-head">
+          <div><span class="eyebrow">MISSION // EDIT CHANNEL</span><h2 id="missionEditHeading">编辑任务</h2></div>
+          <button type="button" class="ak-button ak-button--outline icon-button" id="closeMissionEditModal" aria-label="关闭任务编辑"><i class="ak-button__icon" data-lucide="x"></i></button>
+        </div>
+        <div class="cmod-modal-body">
+          <input id="missionEditId" type="hidden" aria-label="任务标识">
+          <div class="ak-field field-stack">
+            <label class="ak-label" for="missionEditTitle">任务标题</label>
+            <input class="ak-input" id="missionEditTitle" type="text" required placeholder="输入任务标题">
+          </div>
+          <div class="ak-field field-stack">
+            <label class="ak-label" for="missionEditReq">完成条件</label>
+            <input class="ak-input" id="missionEditReq" type="text" placeholder="描述任务完成条件">
+          </div>
+          <div class="ak-field field-stack">
+            <label class="ak-label" for="missionEditTarget">目标值 / 绑定对象</label>
+            <input class="ak-input" id="missionEditTarget" type="text" placeholder="例如：3 或 发布文章">
+          </div>
+          <div class="ak-field field-stack">
+            <label class="ak-label" for="missionEditDiff">难度等级</label>
+            <select class="ak-select" id="missionEditDiff">
+              <option value="D1">D1</option>
+              <option value="D2">D2</option>
+              <option value="D3">D3</option>
+            </select>
+          </div>
+        </div>
+        <div class="cmod-modal-foot">
+          <button type="button" class="ak-button ak-button--outline" id="cancelMissionEditBtn">取消</button>
+          <button type="submit" class="ak-button ak-button--action" id="missionEditSubmitBtn">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OFFLINE IMAGE LIGHTBOX MODAL -->
+  <div id="imageLightboxModal" class="cmod-modal-backdrop mondy-lightbox" hidden>
+    <div class="cmod-modal-panel mondy-lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
+      <div class="cmod-modal-head">
+        <div>
+          <span class="eyebrow" id="lightboxCounter">IMAGE // VIEWER</span>
+          <h2 id="lightboxCaption">图片预览</h2>
+        </div>
+        <div class="mondy-lightbox-actions">
+          <button type="button" class="ak-button ak-button--outline icon-button" id="lightboxPrevBtn" aria-label="上一张图片"><i class="ak-button__icon" data-lucide="arrow-left"></i></button>
+          <button type="button" class="ak-button ak-button--outline icon-button" id="lightboxNextBtn" aria-label="下一张图片"><i class="ak-button__icon" data-lucide="arrow-right"></i></button>
+          <button type="button" class="ak-button ak-button--outline icon-button" id="closeLightboxBtn" aria-label="关闭图片预览"><i class="ak-button__icon" data-lucide="x"></i></button>
+        </div>
+      </div>
+      <div class="mondy-lightbox-stage">
+        <img id="lightboxImg" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- PRTS DIAGONAL SHUTTER WIPE TRANSITION OVERLAY -->
+  <div id="akShutter" class="ak-shutter" aria-hidden="true"></div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="./assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+{
+  "initialized": true,
+  "root": "mondy-archive",
+  "profile": {
+    "name": "Mondy",
+    "siteTitle": "Mondy的归言论",
+    "handle": "Mondy",
+    "title": "研 0 · 机器人 · 嵌入式",
+    "tagline": "把走过的路，写成自己的故事。",
+    "caption": "学一点，做一点，记下来。",
+    "motto": "保持好奇，慢慢生长。",
+    "bio": "我是 Mondy，研 0。本科刚结束、研究生还没正式开学，这段时间在做毕业设计：一台麦克纳姆轮移动底盘，下层 STM32 + FreeRTOS 管电机和速度闭环，上层 Linux + ROS 2 管定位和调度。",
+    "bioParagraphs": [
+      "我是 Mondy，研 0。本科刚结束、研究生还没正式开学，这段时间在做毕业设计：一台麦克纳姆轮移动底盘，下层 STM32 + FreeRTOS 管电机和速度闭环，上层 Linux + ROS 2 管定位和调度。",
+      "最近在补运动学的账——把四个轮子的速度关系、辊子约束和代码一行行对上，写成别人能照着复现的笔记。也关心实时性、控制律，以及「把复杂的东西讲清楚」这件事本身。",
+      "这个站是给自己留的账本：学过的理论写成学习笔记，动手做出来的东西写成项目记录，出过的门和拿到的认可放进个人区域。"
+    ],
+    "location": "中国海洋大学 · 信息科学与工程学部（通信工程 085402 拟录取）",
+    "status": "READ-ONLY MIRROR // 13 POSTS",
+    "email": "",
+    "avatar": "./assets/mondy/welt.jpeg",
+    "defaultBg": "./assets/mondy/welt.jpeg",
+    "skills": [
+      "STM32",
+      "FreeRTOS",
+      "Linux",
+      "ROS 2",
+      "麦克纳姆轮底盘",
+      "机器人运动学",
+      "速度闭环 / 控制律",
+      "C / Python",
+      "URDF / RViz / rqt"
+    ],
+    "socials": [
+      {
+        "label": "GitHub",
+        "handle": "wsklovelzh/Mondy-",
+        "url": "https://github.com/wsklovelzh/Mondy-"
+      },
+      {
+        "label": "原站只读",
+        "handle": "wsklovelzh.github.io/Mondy-",
+        "url": "https://wsklovelzh.github.io/Mondy-/index.html"
+      }
+    ],
+    "latest": {
+      "label": "最新项目记录",
+      "title": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录",
+      "hint": "2026.12.05 · 点击站内离线阅读全文",
+      "articleId": "projects/2026-12-05-ros2-wheel-params-rqt",
+      "url": "https://wsklovelzh.github.io/Mondy-/projects/2026-12-05-ros2-wheel-params-rqt.html"
+    },
+    "now": [
+      "IDENTITY : Mondy · 研 0 · 中国海洋大学 通信工程（085402）拟录取",
+      "THESIS   : 麦克纳姆轮移动底盘（毕业设计）",
+      "LOWER    : STM32 + FreeRTOS · 电机驱动与速度闭环",
+      "UPPER    : Linux + ROS 2 · 定位、launch 编排与 rqt 调参",
+      "WRITING  : 机器人运动学入门 · 坐标系 / 旋转矩阵 / 欧拉角 / 四元数",
+      "ARCHIVE  : 5 篇学习笔记 + 4 篇项目记录 + 4 篇个人区域（纯静态离线可读）"
+    ],
+    "sections": [
+      {
+        "id": "notes",
+        "view": "notes",
+        "title": "学习笔记",
+        "count": 5,
+        "summary": "读书、看课、啃概念时留下的东西。看懂和讲清楚之间还差一次动手，这里存的就是那次动手。",
+        "latest": "机器人运动学入门（一）：坐标系与旋转矩阵"
+      },
+      {
+        "id": "projects",
+        "view": "modules",
+        "title": "项目记录",
+        "count": 4,
+        "summary": "从想法到能跑起来：做了什么、卡在哪里、怎么验证的。重点不是结果好看，是过程能复现。",
+        "latest": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录"
+      },
+      {
+        "id": "personal",
+        "view": "personal",
+        "title": "个人区域",
+        "count": 4,
+        "summary": "出过的门、拿到的认可、想留住的光景，都写成一篇记录。",
+        "latest": "三张证书：电赛、建模、蓝桥杯"
+      }
+    ],
+    "works": [
+      {
+        "id": "projects/2026-12-05-ros2-wheel-params-rqt",
+        "name": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录",
+        "category": "ROS 2",
+        "year": "2026.12.05",
+        "summary": "把 rotate_wheel.py 里写死的 15/-15 改成两个 ROS 2 参数，用 rqt_reconfigure 实时改；中间被 RViz 的 No tf data 和 Package not found 绊了两下，最后发现一个是 Fixed Frame 选错，一个是 launch 里 robot_state_publisher 被注释了。",
+        "tags": ["ROS 2", "rqt", "参数", "RViz", "FishBot"],
+        "articleId": "projects/2026-12-05-ros2-wheel-params-rqt",
+        "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-12-05-ros2-wheel-params-rqt.html"
+      },
+      {
+        "id": "projects/2026-12-05-ros2-os-launch-setup-py",
+        "name": "ROS 2 基础补课：os、launch、apt 包与 setup.py",
+        "category": "ROS 2",
+        "year": "2026.12.05",
+        "summary": "围绕 fishbot_description 的六个问题，串起 Python os、launch 三节点、apt 包来源和 setup.py 的 data_files；保留三段原始代码，并修正 os.system 返回值、FindPackageShare、robot_description 与 glob 递归等容易记错的细节。",
+        "tags": ["ROS 2", "Python", "launch", "setup.py", "URDF", "ament"],
+        "articleId": "projects/2026-12-05-ros2-os-launch-setup-py",
+        "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-12-05-ros2-os-launch-setup-py.html"
+      },
+      {
+        "id": "projects/2026-11-27-mecanum-kinematics",
+        "name": "麦克纳姆轮底盘运动学推导",
+        "category": "KINEMATICS",
+        "year": "2026.11.27",
+        "summary": "先分清正解和逆解，再从轮心速度、滚子约束推出四个目标轮速并落到 C 代码：45° 的投影系数会自己抵消，反算底盘速度时除以 4 是因为四轮求和。",
+        "tags": ["ROS 2", "麦克纳姆轮", "运动学"],
+        "articleId": "projects/2026-11-27-mecanum-kinematics",
+        "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-11-27-mecanum-kinematics.html"
+      },
+      {
+        "id": "projects/2026-11-26-project-log",
+        "name": "项目记录：把一个想法拆成可验证的小步骤",
+        "category": "LOG",
+        "year": "2026.11.26",
+        "summary": "不只保留最终结果，也记下目标、实现过程、遇到的问题和验证方式。",
+        "tags": ["项目实践", "问题解决"],
+        "articleId": "projects/2026-11-26-project-log",
+        "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-11-26-project-log.html"
+      }
+    ]
+  },
+  "project": {
+    "name": "Mondy的归言论",
+    "title": "研 0 · 机器人 · 嵌入式",
+    "handle": "Mondy",
+    "global_allowed_includes": []
+  },
+  "modules": [
+    { "id": "notes/2026-12-01-robotics-frames-rotation-matrices", "name": "机器人运动学入门（一）：坐标系与旋转矩阵", "category": "notes", "enabled": true, "params": [] },
+    { "id": "notes/2026-11-28-ros2-launch-notes", "name": "写 launch 文件时记下的几件事", "category": "notes", "enabled": true, "params": [] },
+    { "id": "notes/2026-11-28-matrix-basics", "name": "矩阵与矩阵运算", "category": "notes", "enabled": true, "params": [] },
+    { "id": "notes/2026-11-27-start-here", "name": "从这里开始，写下第一篇学习记录", "category": "notes", "enabled": true, "params": [] },
+    { "id": "notes/2026-11-25-weekly-review", "name": "一次学习复盘：哪些理解真正留下了", "category": "notes", "enabled": true, "params": [] },
+    { "id": "projects/2026-12-05-ros2-wheel-params-rqt", "name": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录", "category": "projects", "enabled": true, "params": [] },
+    { "id": "projects/2026-12-05-ros2-os-launch-setup-py", "name": "ROS 2 基础补课：os、launch、apt 包与 setup.py", "category": "projects", "enabled": true, "params": [] },
+    { "id": "projects/2026-11-27-mecanum-kinematics", "name": "麦克纳姆轮底盘运动学推导", "category": "projects", "enabled": true, "params": [] },
+    { "id": "projects/2026-11-26-project-log", "name": "项目记录：把一个想法拆成可验证的小步骤", "category": "projects", "enabled": true, "params": [] },
+    { "id": "personal/2026-11-28-beijing-photos", "name": "北京随拍", "category": "personal", "enabled": true, "params": [] },
+    { "id": "personal/2026-11-27-qingdao-laoshan", "name": "把心愿挂在崂山上", "category": "personal", "enabled": true, "params": [] },
+    { "id": "personal/2026-11-28-competition-awards", "name": "三张证书：电赛、建模、蓝桥杯", "category": "personal", "enabled": true, "params": [] },
+    { "id": "personal/2026-09-24-graduate-admission", "name": "中国海洋大学，拟录取", "category": "personal", "enabled": true, "params": [] }
+  ],
+  "enabled_modules": [
+    "notes/2026-12-01-robotics-frames-rotation-matrices",
+    "notes/2026-11-28-ros2-launch-notes",
+    "notes/2026-11-28-matrix-basics",
+    "notes/2026-11-27-start-here",
+    "notes/2026-11-25-weekly-review",
+    "projects/2026-12-05-ros2-wheel-params-rqt",
+    "projects/2026-12-05-ros2-os-launch-setup-py",
+    "projects/2026-11-27-mecanum-kinematics",
+    "projects/2026-11-26-project-log",
+    "personal/2026-11-28-beijing-photos",
+    "personal/2026-11-27-qingdao-laoshan",
+    "personal/2026-11-28-competition-awards",
+    "personal/2026-09-24-graduate-admission"
+  ],
+  "diagnostics": [],
+  "codegen": {
+    "sha256": "MONDY",
+    "in_sync": true
+  },
+  "known_good": {
+    "exists": true,
+    "snapshot_id": "2026",
+    "note": "只读镜像已就绪",
+    "created_at": "2026-12-18",
+    "active_preset": "",
+    "enabled_count": 13,
+    "gen_sha256": "MONDY",
+    "gen_in_sync": true
+  },
+  "presets": [],
+  "audit": [],
+  "snapshots": []
+}
