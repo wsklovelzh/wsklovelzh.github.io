@@ -403,7 +403,7 @@ function renderWorks(works) {
       actions.append(readBtn);
     }
     const href = safeHref(work.link, "");
-    if (href) {
+    if (href && href.includes("/Mondy-/")) {
       const link = document.createElement("a");
       link.className = "ak-button ak-button--outline";
       link.href = href;
@@ -482,7 +482,7 @@ function applyPersonalCopy(profile) {
   setText("lobbyGenSha", "MONDY");
   setText("lobbyOpCurrent", "当前: 研 0 · 毕业设计");
   setText("lobbyCardCodeMeta", "麦克纳姆轮底盘 · STM32 + ROS 2");
-  setText("lobbyCardVofaMeta", "4 PROJECTS // ROS 2 & MECANUM");
+  setText("lobbyCardVofaMeta", "5 PROJECTS // ROS 2 & SLAM");
   setText("lobbyCardModulesMeta", "5 NOTES // KINEMATICS & MATH");
   setText("lobbyCardUartIrqMeta", "4 RECORDS // DAILY & HONORS");
   setText("lobbyCardAuditMeta", "BEIJING · QINGDAO · AWARDS");
@@ -741,7 +741,11 @@ function openArticle(articleId, options = {}) {
   setText("readerOfflineBadge", article.hasMath ? "OFFLINE · KaTeX" : "OFFLINE READ-ONLY");
 
   const srcLink = $("readerSourceLink");
-  if (srcLink) srcLink.href = safeHref(article.sourceUrl, "https://wsklovelzh.github.io/Mondy-/index.html");
+  if (srcLink) {
+    const isMirrorSource = String(article.sourceUrl || "").includes("/Mondy-/");
+    srcLink.hidden = !isMirrorSource;
+    if (isMirrorSource) srcLink.href = safeHref(article.sourceUrl, "https://wsklovelzh.github.io/Mondy-/index.html");
+  }
 
   const tagsHost = $("readerTags");
   if (tagsHost) {

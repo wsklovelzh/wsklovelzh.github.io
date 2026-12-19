@@ -16,7 +16,7 @@
       "这个站是给自己留的账本：学过的理论写成学习笔记，动手做出来的东西写成项目记录，出过的门和拿到的认可放进个人区域。"
     ],
     "location": "中国海洋大学 · 信息科学与工程学部（通信工程 085402 拟录取）",
-    "status": "READ-ONLY MIRROR // 13 POSTS",
+    "status": "MONDY ARCHIVE // 14 POSTS",
     "email": "",
     "avatar": "./assets/mondy/welt.jpeg",
     "defaultBg": "./assets/mondy/welt.jpeg",
@@ -45,18 +45,18 @@
     ],
     "latest": {
       "label": "最新项目记录",
-      "title": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录",
-      "hint": "2026.12.05 · 点击站内离线阅读全文",
-      "articleId": "projects/2026-12-05-ros2-wheel-params-rqt",
-      "url": "https://wsklovelzh.github.io/Mondy-/projects/2026-12-05-ros2-wheel-params-rqt.html"
+      "title": "树莓派 5 + ROS 2 Jazzy：镭神 N10 激光建图与开机自启动记录",
+      "hint": "2026.12.19 · 点击站内阅读全文",
+      "articleId": "projects/2026-12-19-rpi5-n10-slam-autostart",
+      "url": "https://wsklovelzh.github.io/#reader/projects/2026-12-19-rpi5-n10-slam-autostart"
     },
     "now": [
       "IDENTITY : Mondy · 研 0 · 中国海洋大学 通信工程（085402）拟录取",
       "THESIS   : 麦克纳姆轮移动底盘（毕业设计）",
       "LOWER    : STM32 + FreeRTOS · 电机驱动与速度闭环",
-      "UPPER    : Linux + ROS 2 · 定位、launch 编排与 rqt 调参",
+      "UPPER    : 树莓派 5 + ROS 2 Jazzy · N10 激光建图与开机自启动已完成",
       "WRITING  : 机器人运动学入门 · 坐标系 / 旋转矩阵 / 欧拉角 / 四元数",
-      "ARCHIVE  : 5 篇学习笔记 + 4 篇项目记录 + 4 篇个人区域（纯静态离线可读）"
+      "ARCHIVE  : 5 篇学习笔记 + 5 篇项目记录 + 4 篇个人区域（共 14 篇离线可读）"
     ],
     "sections": [
       {
@@ -71,9 +71,9 @@
         "id": "projects",
         "view": "modules",
         "title": "项目记录",
-        "count": 4,
+        "count": 5,
         "summary": "从想法到能跑起来：做了什么、卡在哪里、怎么验证的。重点不是结果好看，是过程能复现。",
-        "latest": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录"
+        "latest": "树莓派 5 + ROS 2 Jazzy：镭神 N10 激光建图与开机自启动记录"
       },
       {
         "id": "personal",
@@ -86,12 +86,35 @@
     ],
     "works": [
       {
+        "id": "projects/2026-12-19-rpi5-n10-slam-autostart",
+        "name": "树莓派 5 + ROS 2 Jazzy：镭神 N10 激光建图与开机自启动记录",
+        "category": "SLAM / ROS 2",
+        "year": "2026.12.19",
+        "summary": "在树莓派 5B（Ubuntu 24.04 + ROS 2 Jazzy）上打通镭神 N10 串口雷达驱动、ros2_laser_scan_matcher 伪里程计与 slam_toolbox 异步建图，并配置 systemd 后台自启、uhubctl 断电冷复位与桌面 RViz2 自动拉起，全程不抢占串口、重启无需手动插拔。",
+        "tags": [
+          "ROS 2",
+          "树莓派 5",
+          "SLAM Toolbox",
+          "镭神 N10",
+          "systemd",
+          "自启动"
+        ],
+        "articleId": "projects/2026-12-19-rpi5-n10-slam-autostart",
+        "link": "https://wsklovelzh.github.io/#reader/projects/2026-12-19-rpi5-n10-slam-autostart"
+      },
+      {
         "id": "projects/2026-12-05-ros2-wheel-params-rqt",
         "name": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录",
         "category": "ROS 2",
         "year": "2026.12.05",
         "summary": "把 rotate_wheel.py 里写死的 15/-15 改成两个 ROS 2 参数，用 rqt_reconfigure 实时改；中间被 RViz 的 No tf data 和 Package not found 绊了两下，最后发现一个是 Fixed Frame 选错，一个是 launch 里 robot_state_publisher 被注释了。",
-        "tags": ["ROS 2", "rqt", "参数", "RViz", "FishBot"],
+        "tags": [
+          "ROS 2",
+          "rqt",
+          "参数",
+          "RViz",
+          "FishBot"
+        ],
         "articleId": "projects/2026-12-05-ros2-wheel-params-rqt",
         "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-12-05-ros2-wheel-params-rqt.html"
       },
@@ -101,7 +124,14 @@
         "category": "ROS 2",
         "year": "2026.12.05",
         "summary": "围绕 fishbot_description 的六个问题，串起 Python os、launch 三节点、apt 包来源和 setup.py 的 data_files；保留三段原始代码，并修正 os.system 返回值、FindPackageShare、robot_description 与 glob 递归等容易记错的细节。",
-        "tags": ["ROS 2", "Python", "launch", "setup.py", "URDF", "ament"],
+        "tags": [
+          "ROS 2",
+          "Python",
+          "launch",
+          "setup.py",
+          "URDF",
+          "ament"
+        ],
         "articleId": "projects/2026-12-05-ros2-os-launch-setup-py",
         "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-12-05-ros2-os-launch-setup-py.html"
       },
@@ -111,7 +141,11 @@
         "category": "KINEMATICS",
         "year": "2026.11.27",
         "summary": "先分清正解和逆解，再从轮心速度、滚子约束推出四个目标轮速并落到 C 代码：45° 的投影系数会自己抵消，反算底盘速度时除以 4 是因为四轮求和。",
-        "tags": ["ROS 2", "麦克纳姆轮", "运动学"],
+        "tags": [
+          "ROS 2",
+          "麦克纳姆轮",
+          "运动学"
+        ],
         "articleId": "projects/2026-11-27-mecanum-kinematics",
         "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-11-27-mecanum-kinematics.html"
       },
@@ -121,7 +155,10 @@
         "category": "LOG",
         "year": "2026.11.26",
         "summary": "不只保留最终结果，也记下目标、实现过程、遇到的问题和验证方式。",
-        "tags": ["项目实践", "问题解决"],
+        "tags": [
+          "项目实践",
+          "问题解决"
+        ],
         "articleId": "projects/2026-11-26-project-log",
         "link": "https://wsklovelzh.github.io/Mondy-/projects/2026-11-26-project-log.html"
       }
@@ -134,19 +171,104 @@
     "global_allowed_includes": []
   },
   "modules": [
-    { "id": "notes/2026-12-01-robotics-frames-rotation-matrices", "name": "机器人运动学入门（一）：坐标系与旋转矩阵", "category": "notes", "enabled": true, "params": [] },
-    { "id": "notes/2026-11-28-ros2-launch-notes", "name": "写 launch 文件时记下的几件事", "category": "notes", "enabled": true, "params": [] },
-    { "id": "notes/2026-11-28-matrix-basics", "name": "矩阵与矩阵运算", "category": "notes", "enabled": true, "params": [] },
-    { "id": "notes/2026-11-27-start-here", "name": "从这里开始，写下第一篇学习记录", "category": "notes", "enabled": true, "params": [] },
-    { "id": "notes/2026-11-25-weekly-review", "name": "一次学习复盘：哪些理解真正留下了", "category": "notes", "enabled": true, "params": [] },
-    { "id": "projects/2026-12-05-ros2-wheel-params-rqt", "name": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录", "category": "projects", "enabled": true, "params": [] },
-    { "id": "projects/2026-12-05-ros2-os-launch-setup-py", "name": "ROS 2 基础补课：os、launch、apt 包与 setup.py", "category": "projects", "enabled": true, "params": [] },
-    { "id": "projects/2026-11-27-mecanum-kinematics", "name": "麦克纳姆轮底盘运动学推导", "category": "projects", "enabled": true, "params": [] },
-    { "id": "projects/2026-11-26-project-log", "name": "项目记录：把一个想法拆成可验证的小步骤", "category": "projects", "enabled": true, "params": [] },
-    { "id": "personal/2026-11-28-beijing-photos", "name": "北京随拍", "category": "personal", "enabled": true, "params": [] },
-    { "id": "personal/2026-11-27-qingdao-laoshan", "name": "把心愿挂在崂山上", "category": "personal", "enabled": true, "params": [] },
-    { "id": "personal/2026-11-28-competition-awards", "name": "三张证书：电赛、建模、蓝桥杯", "category": "personal", "enabled": true, "params": [] },
-    { "id": "personal/2026-09-24-graduate-admission", "name": "中国海洋大学，拟录取", "category": "personal", "enabled": true, "params": [] }
+    {
+      "id": "notes/2026-12-01-robotics-frames-rotation-matrices",
+      "name": "机器人运动学入门（一）：坐标系与旋转矩阵",
+      "category": "notes",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "notes/2026-11-28-ros2-launch-notes",
+      "name": "写 launch 文件时记下的几件事",
+      "category": "notes",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "notes/2026-11-28-matrix-basics",
+      "name": "矩阵与矩阵运算",
+      "category": "notes",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "notes/2026-11-27-start-here",
+      "name": "从这里开始，写下第一篇学习记录",
+      "category": "notes",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "notes/2026-11-25-weekly-review",
+      "name": "一次学习复盘：哪些理解真正留下了",
+      "category": "notes",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "projects/2026-12-19-rpi5-n10-slam-autostart",
+      "name": "树莓派 5 + ROS 2 Jazzy：镭神 N10 激光建图与开机自启动记录",
+      "category": "projects",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "projects/2026-12-05-ros2-wheel-params-rqt",
+      "name": "从硬编码到 rqt 调参：FishBot 轮速节点改造记录",
+      "category": "projects",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "projects/2026-12-05-ros2-os-launch-setup-py",
+      "name": "ROS 2 基础补课：os、launch、apt 包与 setup.py",
+      "category": "projects",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "projects/2026-11-27-mecanum-kinematics",
+      "name": "麦克纳姆轮底盘运动学推导",
+      "category": "projects",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "projects/2026-11-26-project-log",
+      "name": "项目记录：把一个想法拆成可验证的小步骤",
+      "category": "projects",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "personal/2026-11-28-beijing-photos",
+      "name": "北京随拍",
+      "category": "personal",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "personal/2026-11-27-qingdao-laoshan",
+      "name": "把心愿挂在崂山上",
+      "category": "personal",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "personal/2026-11-28-competition-awards",
+      "name": "三张证书：电赛、建模、蓝桥杯",
+      "category": "personal",
+      "enabled": true,
+      "params": []
+    },
+    {
+      "id": "personal/2026-09-24-graduate-admission",
+      "name": "中国海洋大学，拟录取",
+      "category": "personal",
+      "enabled": true,
+      "params": []
+    }
   ],
   "enabled_modules": [
     "notes/2026-12-01-robotics-frames-rotation-matrices",
@@ -154,6 +276,7 @@
     "notes/2026-11-28-matrix-basics",
     "notes/2026-11-27-start-here",
     "notes/2026-11-25-weekly-review",
+    "projects/2026-12-19-rpi5-n10-slam-autostart",
     "projects/2026-12-05-ros2-wheel-params-rqt",
     "projects/2026-12-05-ros2-os-launch-setup-py",
     "projects/2026-11-27-mecanum-kinematics",
@@ -172,9 +295,9 @@
     "exists": true,
     "snapshot_id": "2026",
     "note": "只读镜像已就绪",
-    "created_at": "2026-12-18",
+    "created_at": "2026-12-19",
     "active_preset": "",
-    "enabled_count": 13,
+    "enabled_count": 14,
     "gen_sha256": "MONDY",
     "gen_in_sync": true
   },
